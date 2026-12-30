@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Lost Boat</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Custom Styles */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827; /* Dark background */
+            color: #E5E7EB; /* Light text */
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(17, 24, 39, 0.8);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+            z-index: 1000;
+        }
+
+        .modal-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-container {
+            background: #1f2937; /* Slightly lighter dark bg */
+            border-radius: 1.5rem;
+            width: 90%;
+            max-width: 480px;
+            height: 90%;
+            max-height: 650px;
+            display: flex;
+            flex-direction: column;
+            transform: scale(0.95);
+            transition: transform 0.4s ease;
+            position: relative;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        .modal-overlay.visible .modal-container {
+            transform: scale(1);
+        }
+
+        .modal-close-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: #4b5563;
+            color: #e5e7eb;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            line-height: 1;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            z-index: 20;
+        }
+        .modal-close-btn:hover {
+            background-color: #6b7280;
+        }
+
+        /* Gradient text effect */
+        .gradient-text {
+            background: linear-gradient(to right, #38bdf8, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Custom button styling */
+        .btn-primary {
+            background: linear-gradient(to right, #38bdf8, #818cf8);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px 0 rgba(56, 189, 248, 0.35);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 7px 20px 0 rgba(129, 140, 248, 0.4);
+        }
+        .btn-primary:disabled {
+            background: #4b5563;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .scripture-box {
+            background-color: #111827;
+            border-left: 3px solid #818cf8;
+        }
+        
+        /* Stage container for horizontal sliding */
+        .stages-wrapper {
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Progress Bar */
+        #progress-bar {
+            transition: width 0.5s ease;
+        }
+        
+        .stage-icon {
+            opacity: 0;
+            transform: scale(0.5);
+            animation: pop-in 0.6s 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        
+        @keyframes pop-in {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body class="antialiased h-screen flex flex-col items-center justify-center bg-gray-900 p-4">
+
+    <!-- Trigger Button -->
+    <div class="text-center">
+        <h1 class="text-3xl md:text-5xl font-extrabold mb-4 tracking-tight">The Story of Redemption</h1>
+        <p class="text-lg text-gray-400 mb-8">A story of getting lost and being found.</p>
+        <button id="open-tract-btn" class="btn-primary text-white font-bold py-4 px-10 rounded-full text-xl shadow-lg">Begin Story</button>
+    </div>
+
+    <!-- Modal Structure -->
+    <div id="tract-modal" class="modal-overlay">
+        <div id="modal-container" class="modal-container">
+            <button id="close-tract-btn" class="modal-close-btn">&times;</button>
+            
+            <main class="flex-grow overflow-hidden">
+                <div id="stages-wrapper" class="stages-wrapper flex h-full">
+                    
+                    <!-- Stage 1: The Maker -->
+                    <section class="stage w-full flex-shrink-0 p-6 flex flex-col justify-center text-center">
+                        <div class="stage-icon w-24 h-24 bg-gray-900 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="text-sky-300" viewBox="0 0 256 256"><path d="M236.4,103.58l-42.06-21L156,26.1a16,16,0,0,0-28.7-8.83l-12,24-34.54-17.27a16,16,0,0,0-15.34,1.9l-48,32A16,16,0,0,0,16,91.33V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V112A16,16,0,0,0,236.4,103.58ZM32,192V91.33l40-26.66V192ZM96,192V61.16l25,12.5,12-24,20.25,10.12,42.06,21L176,192Zm128,0H208V112l16,8Z"></path></svg>
+                        </div>
+                        <h2 class="text-2xl font-bold text-white mb-3">The Maker and His Boat</h2>
+                        <p class="text-gray-300 mb-4 text-base flex-grow">A boy lovingly builds a toy boat. In the same way, God created us. We are His workmanship, made with purpose and love.</p>
+                        <div class="scripture-box p-4 rounded-lg italic text-sm">
+                            <p class="text-gray-200">"For we are his workmanship, created in Christ Jesus..." - <span class="text-gray-400">Ephesians 2:10</span></p>
+                        </div>
+                    </section>
+                    
+                    <!-- Stage 2: The Lost Boat -->
+                    <section class="stage w-full flex-shrink-0 p-6 flex flex-col justify-center text-center">
+                        <div class="stage-icon w-24 h-24 bg-gray-900 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="text-red-400" viewBox="0 0 256 256"><path d="M205.12,22.88a140,140,0,0,0-154.24,0,16,16,0,0,0-3.76,21.76L112,185.76V224a16,16,0,0,0,32,0V185.76l64.88-141.12A16,16,0,0,0,205.12,22.88ZM128,168,40,146.24,72.88,80h110.24L216,146.24Z"></path></svg>
+                        </div>
+                        <h2 class="text-2xl font-bold text-white mb-3">The Boat Was Lost</h2>
+                        <p class="text-gray-300 mb-4 text-base flex-grow">The boy loses his boat in a storm. Just like the boat, we drifted away from God through our sin, becoming lost and separated from our Maker.</p>
+                        <div class="scripture-box p-4 rounded-lg italic text-sm">
+                            <p class="text-gray-200">"For all have sinned, and come short of the glory of God;" - <span class="text-gray-400">Romans 3:23</span></p>
+                        </div>
+                    </section>
+                    
+                    <!-- Stage 3: The Price Tag -->
+                    <section class="stage w-full flex-shrink-0 p-6 flex flex-col justify-center text-center">
+                        <div class="stage-icon w-24 h-24 bg-gray-900 rounded-full flex items-center justify-center mx-auto mb-6">
+                             <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="text-amber-400" viewBox="0 0 256 256"><path d="M232,128A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-88,10.14a8,8,0,0,0-8-8.28c-12.3,0-16,4.14-16,4.14V112a8,8,0,0,0-16,0v32a8,8,0,0,0,1.38,4.5,8,8,0,0,0,11.24,2.88S120.3,148,128,148a24,24,0,0,0,24-24A21.93,21.93,0,0,0,144,138.14ZM168,92a12,12,0,1,0-12-12A12,12,0,0,0,168,92Z"></path></svg>
+                        </div>
+                        <h2 class="text-2xl font-bold text-white mb-3">A Terrible Price</h2>
+                        <p class="text-gray-300 mb-4 text-base flex-grow">The boy finds his boat in a shop, but with a price tag on it. Our sin also has a price: eternal death in Hell. We cannot pay this price ourselves.</p>
+                        <div class="scripture-box p-4 rounded-lg italic text-sm">
+                            <p class="text-gray-200">"For the wages of sin is death..." - <span class="text-gray-400">Romans 6:23</span></p>
+                        </div>
+                    </section>
+
+                    <!-- Stage 4: The Payment -->
+                    <section class="stage w-full flex-shrink-0 p-6 flex flex-col justify-center text-center">
+                        <div class="stage-icon w-24 h-24 bg-gray-900 rounded-full flex items-center justify-center mx-auto mb-6">
+                             <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="text-teal-300" viewBox="0 0 256 256"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,16V88H136V48h72ZM120,48v88H48V48ZM48,152h72v56H48Zm88,56V152h72v56Z"></path></svg>
+                        </div>
+                        <h2 class="text-2xl font-bold text-white mb-3">The Maker Pays the Price</h2>
+                        <p class="text-gray-300 mb-4 text-base flex-grow">The boy works hard to earn the money to buy his boat back. Jesus paid our debt in full by dying on the cross. He is the only way to be saved.</p>
+                        <div class="scripture-box p-4 rounded-lg italic text-sm">
+                            <p class="text-gray-200">"He was wounded for our transgressions, he was bruised for our iniquities..." - <span class="text-gray-400">Isaiah 53:5</span></p>
+                        </div>
+                    </section>
+
+                    <!-- Stage 5: Twice His -->
+                    <section class="stage w-full flex-shrink-0 p-6 flex flex-col justify-center text-center">
+                        <div class="stage-icon w-24 h-24 bg-gray-900 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="text-sky-400" viewBox="0 0 256 256"><path d="M216,64H191.34A64.1,64.1,0,0,0,128,32h-.3A64.09,64.09,0,0,0,64,64H40A16,16,0,0,0,24,80V208a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V80A16,16,0,0,0,216,64ZM128,48a48.11,48.11,0,0,1,47,40H81A48.11,48.11,0,0,1,128,48Zm88,160H40V80h24v16a8,8,0,0,0,16,0V80h80v16a8,8,0,0,0,16,0V80h24Z"></path></svg>
+                        </div>
+                        <h2 class="text-2xl font-bold text-white mb-3">Twice His</h2>
+                        <p class="text-gray-300 mb-4 text-base flex-grow">Holding his boat, the boy says, "You're twice mine. First, because I made you, and second, because I bought you." This is how God feels about us.</p>
+                        <div class="scripture-box p-4 rounded-lg italic text-sm">
+                            <p class="text-gray-200">"For ye are bought with a price..." - <span class="text-gray-400">1 Corinthians 6:20</span></p>
+                        </div>
+                    </section>
+                    
+                    <!-- Stage 6: The Choice -->
+                     <section class="stage w-full flex-shrink-0 p-6 flex flex-col justify-center text-center">
+                        <div class="stage-icon w-24 h-24 bg-gray-900 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="gradient-text" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm0-128a40,40,0,0,0-32.93,18,8,8,0,1,0,13.86,8A24,24,0,1,1,128,136a8,8,0,0,0-8,8v16a8,8,0,0,0,16,0V144a24,24,0,0,1,24-24,23.51,23.51,0,0,1,15.2,5.27,8,8,0,1,0,12.16-10.42A40,40,0,0,0,128,88Z"></path></svg>
+                        </div>
+                        <h2 class="text-2xl font-bold text-white mb-3">The Choice to Go Home</h2>
+                        <p class="text-gray-300 mb-4 text-sm flex-grow">Your Maker has paid the price to bring you home. You must personally choose to accept His free gift of salvation by trusting in Him.</p>
+                        <div class="scripture-box p-4 rounded-lg italic text-sm space-y-2">
+                            <p class="text-gray-200">"...that whosoever believeth in him should not perish, but have eternal life." - <span class="text-gray-400">John 3:16</span></p>
+                        </div>
+                    </section>
+                    
+                    <!-- Stage 7: The Prayer & Assurance -->
+                     <section class="stage w-full flex-shrink-0 p-6 flex flex-col justify-center text-center">
+                        <div class="stage-icon w-24 h-24 bg-gray-900 rounded-full flex items-center justify-center mx-auto mb-6">
+                             <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="text-green-400" viewBox="0 0 256 256"><path d="M229.66,109.66l-48,48a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L176,140.69l42.34-42.35a8,8,0,0,1,11.32,11.32ZM111.41,96.59a8,8,0,0,0-11.41,11.41L122.59,130a40,40,0,0,0,29.82,14.63,8,8,0,0,0,0-16,24,24,0,0,1-17.89-8.78Zm125.79-11c-16.27-16.26-38.33-25.26-61.54-25.26-22.3,0-43.5,8.55-59.54,24.59a8,8,0,0,0,11.31,11.32c13.48-13.48,31.4-20.91,50.15-20.91s37.58,7.91,51.15,21.48a8,8,0,1,0,11.31-11.31A79.43,79.43,0,0,0,175,40.33V24a8,8,0,0,0-16,0V40.67a80,80,0,0,0-101.81,99.55,8,8,0,0,0,15.82-3.44,64,64,0,0,1,82-79.64A64.19,64.19,0,0,1,175,56.33V72a8,8,0,0,0,16,0V56.33a63.51,63.51,0,0,1,18.34,3.22,8,8,0,1,0,5.66-15.06A79.43,79.43,0,0,0,175,40.33Z"></path></svg>
+                        </div>
+                        <h2 class="text-2xl font-bold text-white mb-3">Restored and Made New</h2>
+                        <p class="text-gray-300 mb-4 text-sm flex-grow">A prayer from a believing heart: "Dear God, I am lost and cannot save myself. I believe Jesus paid my price. I trust You alone as my Savior. Thank you for buying me back. Amen."</p>
+                        <div class="scripture-box p-4 rounded-lg italic text-sm">
+                            <p class="text-gray-200">"Therefore if any man be in Christ, he is a new creature..." - <span class="text-gray-400">2 Corinthians 5:17</span></p>
+                        </div>
+                    </section>
+
+                </div>
+            </main>
+
+            <!-- Footer with Navigation and Progress -->
+            <footer class="p-6 border-t border-gray-700">
+                <div class="w-full bg-gray-700 rounded-full h-1.5 mb-4">
+                    <div id="progress-bar" class="bg-gradient-to-r from-sky-400 to-indigo-400 h-1.5 rounded-full" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between items-center">
+                    <button id="prev-btn" class="text-gray-400 font-semibold py-2 px-4 rounded-lg hover:bg-gray-600 transition-colors">Back</button>
+                    <button id="next-btn" class="btn-primary text-white font-bold py-2 px-6 rounded-full text-base shadow-lg">Next</button>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        const openBtn = document.getElementById('open-tract-btn');
+        const closeBtn = document.getElementById('close-tract-btn');
+        const modalOverlay = document.getElementById('tract-modal');
+        
+        const stagesWrapper = document.getElementById('stages-wrapper');
+        const stages = document.querySelectorAll('.stage');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+
+        let currentStage = 0;
+        const totalStages = stages.length;
+
+        function updateUI() {
+            // Move the wrapper
+            stagesWrapper.style.transform = `translateX(-${currentStage * 100}%)`;
+
+            // Update progress bar
+            const progressPercentage = (currentStage / (totalStages - 1)) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            
+            // Animate icon for the current stage
+            const currentStageEl = stages[currentStage];
+            const icon = currentStageEl.querySelector('.stage-icon');
+            if (icon) {
+                 // Reset animation by cloning the node
+                 const newIcon = icon.cloneNode(true);
+                 icon.parentNode.replaceChild(newIcon, icon);
+            }
+
+            // Update button visibility and text
+            prevBtn.style.visibility = currentStage === 0 ? 'hidden' : 'visible';
+            
+            if (currentStage === totalStages - 2) { // The Choice stage
+                nextBtn.textContent = 'I Choose to Go Home';
+            } else if (currentStage === totalStages - 1) { // Final assurance stage
+                nextBtn.textContent = 'Finish';
+            } else {
+                nextBtn.textContent = 'Next';
+            }
+        }
+        
+        function goToNextStage() {
+            if (currentStage < totalStages - 1) {
+                currentStage++;
+                updateUI();
+            } else {
+                closeModal(); // Finish button closes modal
+            }
+        }
+
+        function goToPrevStage() {
+            if (currentStage > 0) {
+                currentStage--;
+                updateUI();
+            }
+        }
+
+        const openModal = () => {
+            modalOverlay.classList.add('visible');
+            currentStage = 0; // Reset to first stage
+            updateUI();
+        };
+
+        const closeModal = () => {
+             modalOverlay.classList.remove('visible');
+        }
+
+        openBtn.addEventListener('click', openModal);
+        closeBtn.addEventListener('click', closeModal);
+        nextBtn.addEventListener('click', goToNextStage);
+        prevBtn.addEventListener('click', goToPrevStage);
+        
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) {
+                closeModal();
+            }
+        });
+        
+        // Initialize UI on load
+        updateUI();
+
+    </script>
+</body>
+</html>
